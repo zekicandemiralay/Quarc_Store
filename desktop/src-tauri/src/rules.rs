@@ -19,6 +19,33 @@ pub fn package_suffix(package: &str) -> Option<&str> {
     ok.then_some(suffix)
 }
 
+/// What an app's repository and Windows program are called.
+pub struct Names {
+    /// The GitHub repository its releases come from.
+    pub repo: String,
+    /// The file it starts from.
+    pub program: String,
+    /// Its name in Windows' list of installed programs (compared ignoring case).
+    pub title: String,
+}
+
+/// `Quarc_<App>`, `quarc-<app>.exe` and "Quarc <app>". Voxa is the exception: it is also used
+/// on its own, without Quarc, so it carries only its own name.
+pub fn names(suffix: &str) -> Names {
+    match suffix {
+        "voxa" => Names {
+            repo: "Voxa".into(),
+            program: "voxa.exe".into(),
+            title: "Voxa".into(),
+        },
+        _ => Names {
+            repo: format!("Quarc_{suffix}"),
+            program: format!("quarc-{suffix}.exe"),
+            title: format!("quarc {suffix}"),
+        },
+    }
+}
+
 /// Which file a Quarc release offers for this computer.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Kind {
@@ -54,8 +81,9 @@ impl Kind {
 }
 
 /// An installer from this owner's GitHub release:
-/// `https://github.com/<OWNER>/Quarc_<App>/releases/download/<tag>/<file>`, the file being of `kind`.
-/// `suffix` is the app being installed (`music`): the release has to be that app's own repository.
+/// `https://github.com/<OWNER>/<repository>/releases/download/<tag>/<file>`, the file being of `kind`.
+/// `suffix` is the app being installed (`music`): the release has to be that app's own repository
+/// (see `names`).
 /// Returns the URL and the file name to save it under.
 pub fn installer_url(raw: &str, suffix: &str, kind: Kind) -> Result<(Url, String), String> {
     let url = Url::parse(raw).map_err(|_| "That is not a valid download address".to_string())?;
@@ -73,7 +101,7 @@ pub fn installer_url(raw: &str, suffix: &str, kind: Kind) -> Result<(Url, String
     // owner / repo / releases / download / tag / file
     if parts.len() != 6
         || !parts[0].eq_ignore_ascii_case(OWNER)
-        || !parts[1].eq_ignore_ascii_case(&format!("Quarc_{suffix}"))
+        || !parts[1].eq_ignore_ascii_case(&names(suffix).repo)
         || parts[2] != "releases"
         || parts[3] != "download"
     {
@@ -187,6 +215,18 @@ mod tests {
             assert!(installer_url(raw, "music", Kind::WindowsSetup).is_err(), "should refuse {raw}");
             assert!(installer_url(raw, "music", Kind::MacDmg).is_err(), "should refuse {raw} on a Mac");
         }
+    }
+
+    #[test]
+    fn voxa_goes_by_its_own_name() {
+        let base = "https://github.com/zekicandemiralay/Voxa/releases/download/v1.2.0";
+        let setup = format!("{base}/Voxa_1.2.0_x64-setup.exe");
+        assert_eq!(installer_url(&setup, "voxa", Kind::WindowsSetup).unwrap().1, "Voxa_1.2.0_x64-setup.exe");
+        assert!(installer_url(&format!("{base}/Voxa_1.2.0_aarch64.dmg"), "voxa", Kind::MacDmg).is_ok());
+        // Only for Voxa, and only from that repository of this owner.
+        assert!(installer_url(&setup, "music", Kind::WindowsSetup).is_err());
+        assert!(installer_url(&setup.replace("/Voxa/", "/Quarc_Voxa/"), "voxa", Kind::WindowsSetup).is_err());
+        assert!(installer_url(&setup.replace("zekicandemiralay", "someone"), "voxa", Kind::WindowsSetup).is_err());
     }
 
     #[test]

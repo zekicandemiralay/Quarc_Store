@@ -1,7 +1,7 @@
 # Quarc Store SSO kit
 
 What a Quarc app needs so that, on Android and on Windows, it signs in with Quarc Store's login.
-Already applied to Music, Notes, Weather, Translate, Calendar, Sport and Reader.
+Already applied to Music, Notes, Weather, Translate, Calendar, Sport, Reader and Voxa.
 
 Requirements for the app: Capacitor Android app, login through the shared quarc-auth
 (`/api/auth/*`), a zustand `authStore` with `checkSession()`, and `lib/apiUrl.js` exporting

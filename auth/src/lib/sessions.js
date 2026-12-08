@@ -41,6 +41,7 @@ const DEFAULT_APP_PORTS = {
   4007: 'Quarc Sport',
   4008: 'Quarc Reader',
   4009: 'Quarc Draw',
+  4012: 'Voxa',
 };
 
 function appPorts() {

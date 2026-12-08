@@ -89,20 +89,20 @@ pub fn entries() -> Vec<Entry> {
     Vec::new()
 }
 
-/// `com.quarc.music` is the Mac app with that identifier, or on Windows "quarc-music.exe" / "Quarc Music".
+/// `com.quarc.music` is the Mac app with that identifier, or on Windows "quarc-music.exe" / "Quarc Music"
+/// (rules::names).
 pub fn find_in(entries: &[Entry], package: &str) -> Option<Entry> {
     let suffix = rules::package_suffix(package)?;
     if let Some(entry) = entries.iter().find(|e| e.id.as_deref() == Some(package)) {
         return Some(entry.clone());
     }
-    let binary = format!("quarc-{suffix}.exe");
-    let name = format!("quarc {suffix}");
+    let names = rules::names(suffix);
     entries
         .iter()
         .find(|e| {
             e.id.is_none()
-                && (e.main_binary.as_deref().is_some_and(|b| b.eq_ignore_ascii_case(&binary))
-                    || e.display_name.eq_ignore_ascii_case(&name))
+                && (e.main_binary.as_deref().is_some_and(|b| b.eq_ignore_ascii_case(&names.program))
+                    || e.display_name.eq_ignore_ascii_case(&names.title))
         })
         .cloned()
 }
@@ -133,6 +133,14 @@ mod tests {
         assert_eq!(find_in(&all, "com.quarc.notes").unwrap().display_name, "Quarc Notes");
         assert!(find_in(&all, "com.quarc.reader").is_none());
         assert!(find_in(&all, "com.evil.music").is_none());
+    }
+
+    #[test]
+    fn voxa_is_found_under_its_own_name() {
+        let all = vec![entry("Voxa", Some("voxa.exe"))];
+        assert_eq!(find_in(&all, "com.quarc.voxa").unwrap().display_name, "Voxa");
+        assert!(find_in(&all, "com.quarc.music").is_none());
+        assert!(find_in(&[entry("Quarc Music", Some("quarc-music.exe"))], "com.quarc.voxa").is_none());
     }
 
     #[test]

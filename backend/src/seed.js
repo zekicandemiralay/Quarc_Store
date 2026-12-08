@@ -113,6 +113,20 @@ const DEFAULT_APPS = [
     sort_order: 80,
   },
   {
+    // Also used on its own, without Quarc: its repository and program carry only its own name.
+    id: 'voxa',
+    name: 'Voxa',
+    tagline: 'DICOM and STL viewer',
+    description:
+      'CT, MR, X-ray and 3D dental scans: slices, 3D, panoramic and Bolton analysis. Works without an account; sign in to keep chosen cases in sync. Not a certified medical device.',
+    repo: `${OWNER}/Voxa`,
+    package_name: 'com.quarc.voxa',
+    web_url: `${HOST}:4012`,
+    icon_url: `${HOST}:4012/logo.png`,
+    accent: '#22d3ee',
+    sort_order: 90,
+  },
+  {
     id: 'store',
     name: 'Quarc Store',
     tagline: 'Every Quarc app, one login',
